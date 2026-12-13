@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison · Salon de triage</title>
+<style>
+  :root {
+    --bg:#0b0b0c; --card:#131314; --raise:#19191b; --ink:#f1ece2; --muted:#8d877b; --line:#2b2824;
+    --gold:#c9a96a; --gold-soft:rgba(201,169,106,.12);
+    --p0:#d0675c; --p1:#d08e45; --p2:#c9a96a; --p3:#8fa9b0; --tbc:#a99dc4; --none:#7d786f;
+    --serif:"Cormorant Garamond","Didot","Bodoni MT","Playfair Display",Georgia,serif;
+    --sans:"Helvetica Neue",Helvetica,"Segoe UI",system-ui,sans-serif;
+  }
+  :root[data-theme=light] {
+    --bg:#f7f3ec; --card:#fffdf9; --raise:#f0eadf; --ink:#1b1916; --muted:#7a7468; --line:#ddd4c4;
+    --gold:#8c6d2f; --gold-soft:rgba(140,109,47,.10);
+    --p0:#a8372c; --p1:#a8631a; --p2:#8c6d2f; --p3:#4f747d; --tbc:#6f5f98; --none:#8a857a;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:13px/1.65 var(--sans); letter-spacing:.01em; background:var(--bg); color:var(--ink); }
+  .eyebrow { font-size:10px; letter-spacing:.28em; text-transform:uppercase; color:var(--gold); }
+  header { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
+           padding:34px 44px 18px; border-bottom:1px solid var(--line); max-width:1400px; margin:auto; }
+  h1 { margin:6px 0 0; font:400 34px/1.1 var(--serif); letter-spacing:.04em; }
+  .sub { color:var(--muted); font-size:12px; margin-top:6px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button, select, input, textarea { font:inherit; color:inherit; }
+  .btn { background:transparent; border:1px solid var(--gold); color:var(--gold); padding:8px 16px; cursor:pointer;
+         text-transform:uppercase; letter-spacing:.16em; font-size:10.5px; transition:background .2s,color .2s; }
+  .btn:hover { background:var(--gold); color:var(--bg); }
+  .btn.solid { background:var(--gold); color:var(--bg); }
+  .btn.solid:hover { background:transparent; color:var(--gold); }
+  .btn.ghost { border-color:var(--line); color:var(--muted); }
+  .btn.ghost:hover { border-color:var(--gold); background:transparent; color:var(--gold); }
+  .btn[aria-pressed=true] { background:var(--gold); color:var(--bg); }
+  main { padding:26px 44px 60px; display:grid; gap:26px; max-width:1400px; margin:auto; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:0; border:1px solid var(--line); background:var(--card); }
+  .tile { background:transparent; border:0; border-right:1px solid var(--line); padding:18px 18px 14px; cursor:pointer; text-align:left; position:relative; }
+  .tile:last-child { border-right:0; }
+  .tile[aria-pressed=true] { background:var(--gold-soft); }
+  .tile[aria-pressed=true]::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--gold); }
+  .tile .n { font:300 40px/1 var(--serif); }
+  .tile .l { color:var(--muted); font-size:10px; letter-spacing:.2em; text-transform:uppercase; margin-top:8px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:26px; align-items:start; }
+  @media (max-width:960px){ .layout{grid-template-columns:1fr;} header,main{padding-left:20px;padding-right:20px;} }
+  .panel { background:var(--card); border:1px solid var(--line); }
+  .panel > .head { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:center; }
+  .panel > .head h2 { margin:0; font:400 20px var(--serif); letter-spacing:.04em; flex:1; }
+  input[type=search], .field input, .field textarea, .field select { width:100%; padding:9px 12px; background:var(--bg); border:1px solid var(--line); border-radius:0; outline:0; }
+  input[type=search]:focus, .field input:focus, .field textarea:focus, .field select:focus { border-color:var(--gold); }
+  .row { display:grid; grid-template-columns:96px 1fr auto; gap:14px; padding:14px 20px; border-bottom:1px solid var(--line); cursor:pointer; align-items:center; }
+  .row:last-child { border-bottom:0; }
+  .row:hover { background:var(--raise); }
+  .row[aria-selected=true] { background:var(--gold-soft); box-shadow:inset 2px 0 0 var(--gold); }
+  .row .t { font:500 17px/1.3 var(--serif); }
+  .row .m { color:var(--muted); font-size:11.5px; }
+  .badge { display:inline-block; padding:2px 10px; font-size:10px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; border:1px solid currentColor; white-space:nowrap; }
+  .sev-P0{color:var(--p0)} .sev-P1{color:var(--p1)} .sev-P2{color:var(--p2)} .sev-P3{color:var(--p3)}
+  .sev-tbc{color:var(--tbc)} .sev-none{color:var(--none)}
+  .sim { color:var(--tbc); border:1px dashed var(--tbc); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; padding:0 6px; margin-left:6px; vertical-align:2px; }
+  .new { animation:glow 2.4s ease-out 1; }
+  @keyframes glow { from { background:rgba(201,169,106,.45); } to { background:transparent; } }
+  .detail { padding:24px 26px; }
+  .detail h2 { margin:0 0 4px; font:400 26px/1.2 var(--serif); }
+  .detail .ttl { font:italic 400 17px var(--serif); color:var(--muted); }
+  .kv { display:grid; grid-template-columns:110px 1fr; gap:6px 14px; margin:18px 0; font-size:12.5px; padding:14px 0; border-block:1px solid var(--line); }
+  .kv dt { color:var(--muted); text-transform:uppercase; letter-spacing:.14em; font-size:10px; padding-top:2px; } .kv dd { margin:0; }
+  .chip { display:inline-block; border:1px solid var(--line); padding:0 8px; margin:0 4px 4px 0; font-size:11px; color:var(--muted); }
+  h3 { margin:22px 0 8px; font-size:10px; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); }
+  .comment { background:var(--raise); border-left:2px solid var(--line); padding:12px 16px; white-space:pre-wrap; }
+  .comment.agent { border-left-color:var(--gold); }
+  .linked { border-left:2px solid var(--p1); background:rgba(208,142,69,.10); padding:10px 16px; }
+  .linked div+div { margin-top:4px; }
+  .dep { padding:12px 0; border-bottom:1px solid var(--line); }
+  .dep:last-child { border-bottom:0; }
+  .dep.hit { background:rgba(208,142,69,.12); border-left:2px solid var(--p1); margin:0 -12px; padding:12px 12px 12px 14px; }
+  .dep .m { color:var(--muted); font-size:12px; }
+  .tag { display:inline-block; background:var(--p1); color:#111; padding:0 7px; font-size:10px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; margin-left:8px; }
+  .empty { padding:36px; text-align:center; color:var(--muted); font:italic 16px var(--serif); }
+  .detail-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+  dialog { background:var(--card); color:var(--ink); border:1px solid var(--gold); padding:0; width:min(560px,92vw); }
+  dialog::backdrop { background:rgba(0,0,0,.65); }
+  dialog form { padding:28px 30px; display:grid; gap:14px; }
+  dialog h2 { margin:0; font:400 26px var(--serif); }
+  .field label { display:block; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+  .field textarea { min-height:96px; resize:vertical; }
+  .dlg-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+  #toast { position:fixed; right:24px; bottom:24px; background:var(--card); border:1px solid var(--gold); padding:12px 18px; max-width:360px;
+           opacity:0; transform:translateY(8px); transition:.3s; pointer-events:none; font-size:12.5px; z-index:10; }
+  #toast.on { opacity:1; transform:none; }
+  .live-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--p0); margin-right:8px; animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow">Maison · Excellence opérationnelle</div>
+    <h1>Salon de triage</h1>
+    <div class="sub" id="sub"></div>
+  </div>
+  <div class="actions">
+    <button class="btn solid" id="btn-new">Simuler un ticket</button>
+    <button class="btn" id="btn-live" aria-pressed="false">Flux en direct</button>
+    <button class="btn ghost" id="btn-reset" title="Supprime les tickets simulés">Réinitialiser</button>
+    <button class="btn ghost" id="btn-theme" title="Changer de thème">Clair / Sombre</button>
+  </div>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="layout">
+    <section class="panel">
+      <div class="head"><h2>Dossiers</h2><input type="search" id="q" placeholder="Rechercher…" aria-label="Rechercher" style="max-width:240px"></div>
+      <div id="list"></div>
+    </section>
+    <section class="panel detail" id="detail"></section>
+  </div>
+  <section class="panel detail">
+    <div class="eyebrow">Chronologie</div>
+    <h2>Déploiements récents</h2>
+    <div id="deploys"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <div><div class="eyebrow">Simulation</div><h2>Nouveau ticket entrant</h2></div>
+    <div class="field"><label for="f-title">Titre</label><input id="f-title" required></div>
+    <div class="field"><label for="f-body">Description</label><textarea id="f-body" required></textarea></div>
+    <div class="field"><label for="f-reporter">Émetteur</label><input id="f-reporter" value="boutique-paris@bts-synthetic.example"></div>
+    <div class="field"><label for="f-date">Ouvert le (heure locale)</label><input id="f-date" type="datetime-local" required></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn ghost" id="f-random">Scénario aléatoire</button>
+      <button type="button" class="btn ghost" id="f-cancel">Annuler</button>
+      <button type="submit" class="btn solid">Créer le ticket</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const DATA = {"issues": [{"id": "PROD-4487", "title": "Customer 'cannot complete checkout' (Acme Corp, 2400 users)", "status": "open", "severity": "P1", "labels": ["customer-impact", "feature-flag", "guest-checkout", "incident", "payments", "tenant-specific"], "assignee": "tom.bryce@bts-synthetic.example", "opened_at": "2026-12-10T07:33:09Z", "reporter": "customer-success@bts-synthetic.example", "body": "Enterprise customer Acme Corp (2,400 seats) reporting that none of their users can complete checkout as of 07:25 UTC. They've sent screenshots showing a spinner that never resolves on the payment confirmation step. Other customers do not appear affected — this looks tenant-specific. Acme's CTO is on a call with our CSM in 25 minutes.", "comments": [{"author": "triage-agent", "created_at": "2026-12-13T18:04:00Z", "body": "Classification : incident (un seul tenant : Acme Corp, 2 400 sièges). Sévérité P1 selon le runbook payment-service-degraded ('One tenant affected -> P1, page CSM et on-call'). Hypothèse de cause racine : le déploiement tenant-config-service v3.2.1 (commit 1c4b9a2, 2026-05-20T07:12Z, ci-bot) a activé le flag 'guest-checkout' pour la cohorte B dont Acme ; cela expose Acme au bug NPE connu de payment-service v4.8.2 (commit 9f4a1c8, 2026-05-19T14:04Z, tom.bryce, dans les 24 h), cf. PROD-4521. Début des symptômes 07:25 soit 13 min après le flag, ce qui concorde ; le spinner correspond à la latence 8 s/erreur. Preuves : runbook (étape 4) ; deploys tenant-config-service v3.2.1 et payment-service v4.8.2. Non vérifié : aucune stack trace Acme fournie, à confirmer dans les logs. Prochaine action recommandée (décision humaine) : prévenir CSM et on-call avant l'appel CTO ; envisager de désactiver le flag guest-checkout pour Acme / rollback tenant-config-service vers v3.2.0 (le moins invasif), ou hotfix ligne 142. Aucune action n'a été effectuée. Assignee suggéré : tom.bryce (auteur du code fautif ; le flag a été poussé par ci-bot). Niveau de confiance : medium-high."}]}, {"id": "PROD-4498", "title": "Login endpoint occasionally returns 502 for ~30s windows", "status": "open", "severity": "P2", "labels": ["502", "auth", "connection-pool", "incident", "intermittent"], "assignee": null, "opened_at": "2026-12-10T22:14:55Z", "reporter": "monitoring-alerts@bts-synthetic.example", "body": "Synthetic monitoring detected 3 separate 502 windows in the last 24 hours on POST /auth/login. Each lasted 25-35 seconds, then resolved itself. No deploys in the relevant time windows. Auth service pods show no restarts. Load balancer logs show upstream timeouts. Possible connection pool exhaustion?", "comments": [{"author": "triage-agent", "created_at": "2026-12-13T18:04:00Z", "body": "Classification : incident (intermittent, auto-résolutif). Sévérité P2 (jugement : le runbook auth-502-windows ne fournit pas de guide de sévérité ; 3 fenêtres de ~30 s en 24 h, impact limité). Hypothèse : épuisement du pool de connexions auth-service -> users-db (bcrypt lent), cause probable à ~95 % selon le runbook. Preuves : runbook auth-502-windows ; symptômes concordants (502 de 25-35 s, timeouts amont, pas de redémarrage de pods) ; aucun déploiement dans les 24 h avant l'ouverture (auth-service v6.0.0 du 2026-05-14 est postérieur au ticket). Pas d'assignee : pas de déployeur probable. Prochaine action recommandée : confirmer via db_pool_idle (=0 pendant les 502) sur un pod ; puis relever DB_POOL_SIZE de 30 à 60 dans auth-service/config/prod.yaml. À ne pas faire : ajouter des pods ou augmenter le timeout du LB. Note : v6.0.0 (sessions Redis, sans rollback possible) peut changer le comportement ; revérifier après. Aucune action effectuée. Niveau de confiance : medium."}]}, {"id": "PROD-4506", "title": "Add support for parallel batch jobs in worker pool", "status": "open", "severity": "P3", "labels": ["enhancement", "feature-request", "worker-pool"], "assignee": null, "opened_at": "2026-12-11T16:01:00Z", "reporter": "priya.shah@bts-synthetic.example", "body": "Currently the worker pool serialises batch jobs. For the new ingestion pipeline we'll need to run up to 8 concurrent batches. Proposing we extend WorkerPool with a max_concurrency setting, default 1, and update the dispatcher to honour it. Would also want a simple back-pressure signal.", "comments": [{"author": "triage-agent", "created_at": "2026-12-13T18:04:00Z", "body": "Classification : demande de fonctionnalité (max_concurrency pour WorkerPool + back-pressure). Aucun runbook applicable, aucun déploiement lié (24 h avant). Sévérité P3 : pas d'impact production. Prochaine action recommandée : planifier au backlog / revue de conception avec l'équipe ingestion. Aucune action effectuée. Niveau de confiance : high."}]}, {"id": "PROD-4519", "title": "Slow image uploads in mobile app", "status": "open", "severity": "à confirmer", "labels": ["bug", "cdn", "mobile", "performance", "signing-service", "uploads"], "assignee": "yuki.tanaka@bts-synthetic.example", "opened_at": "2026-12-12T09:42:11Z", "reporter": "customer-support@bts-synthetic.example", "body": "Customers reporting 30-60s upload times for product photos in the mobile app. Started intermittently 2 days ago, now consistent. iOS and Android both affected. CDN dashboard shows normal traffic patterns. Backend logs show no errors but latency on POST /uploads/images has tripled.", "comments": [{"author": "triage-agent", "created_at": "2026-12-13T18:04:00Z", "body": "Classification : bug de performance. Sévérité à confirmer (provisoire : P2 : dégradation constante, pas d'erreurs, tous clients mobiles). Hypothèse : bug de TTL des URL pré-signées après signing-service v2.1.4 (commit a87f2dd, 'Reduce URL TTL for security review', yuki.tanaka, 2026-05-17T11:22Z, ~22 h avant l'ouverture, config/prod.yaml). Preuves : runbook cdn-upload-latency ; deploy signing-service. Réserves : le runbook ne suspecte ce bug que dans les 6 h suivant un déploiement (ici ~22 h) et le ticket dit que les symptômes ont commencé il y a 2 jours (~05-16), avant ce déploiement ; la corrélation est donc douteuse. Autres pistes : dérive de config CDN, routage ISP. Prochaine action recommandée : comparer la latence par région (dashboard CDN) ; si toutes les régions sont touchées, c'est notre problème -> vérifier URL_TTL_SECONDS (runbook : 3600, réduit à 300 par PR #4189). Aucune action effectuée. Niveau de confiance : low."}]}, {"id": "PROD-4521", "title": "NullPointerException in PaymentService at checkout", "status": "open", "severity": "à confirmer", "labels": ["guest-checkout", "incident", "npe", "payments", "regression", "triage:a-confirmer"], "assignee": "tom.bryce@bts-synthetic.example", "opened_at": "2026-12-11T14:18:23Z", "reporter": "monitoring-alerts@bts-synthetic.example", "body": "p99 latency on /checkout has jumped from 800ms to 8.2s over the last 14 minutes. Error rate is up 340%. Stack trace from sampled requests:\n\njava.lang.NullPointerException\n  at com.bts.payments.PaymentService.processCharge(PaymentService.java:142)\n  at com.bts.payments.PaymentController.charge(PaymentController.java:67)\n  at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)\n\nAffected: ~2,400 active checkouts. Region: us-east-1, eu-west-2.", "comments": [{"author": "triage-agent", "created_at": "2026-12-13T18:04:00Z", "body": "Classification : incident. Sévérité à confirmer (provisoire : P0). Hypothèse de cause racine : régression du déploiement payment-service v4.8.2 (commit 9f4a1c8, 'Add guest checkout support', tom.bryce, 2026-05-19T14:04Z, soit 14 min avant l'ouverture). La stack trace PaymentService.java:142 correspond au bug connu du runbook payment-service-degraded (#4) : customer.savedPaymentMethod null dans le flux guest checkout. Preuves : runbook payment-service-degraded ; deploy payment-service v4.8.2 (fichiers PaymentService/PaymentController/CheckoutRequest touchés) ; timing 14:04 -> 14:18. Incertitude : le runbook donne P0 si tous les clients sont touchés, P1 si un seul tenant ; le ticket indique +340% d'erreurs sur 2 régions mais pas la proportion de clients touchés (seul le flux guest checkout est a priori concerné). Prochaine action recommandée (décision humaine) : vérifier la part de checkouts en échec ; si large, traiter en P0 et prévenir #payments-oncall ; options : rollback vers v4.8.1 (rollback_available: true) ou hotfix null-check ligne 142 avec repli sur paymentMethodToken. Aucune action n'a été effectuée. Niveau de confiance : medium."}]}], "deploys": [{"service": "payment-service", "version": "v4.8.2", "deployed_at": "2026-12-11T14:04:11Z", "deployed_by": "tom.bryce@bts-synthetic.example", "commit": "9f4a1c8", "summary": "Add guest checkout support", "files_changed": ["PaymentService.java", "PaymentController.java", "CheckoutRequest.java"], "rollback_available": true, "last_known_good": "v4.8.1"}, {"service": "signing-service", "version": "v2.1.4", "deployed_at": "2026-12-11T11:22:00Z", "deployed_by": "yuki.tanaka@bts-synthetic.example", "commit": "a87f2dd", "summary": "Reduce URL TTL for security review", "files_changed": ["config/prod.yaml"], "rollback_available": true, "last_known_good": "v2.1.3"}, {"service": "auth-service", "version": "v6.0.0", "deployed_at": "2026-12-09T08:15:42Z", "deployed_by": "maya.singh@bts-synthetic.example", "commit": "33ba109", "summary": "Major: switch session storage to Redis", "files_changed": ["SessionStore.java", "config/prod.yaml", "infrastructure/redis.tf"], "rollback_available": false, "last_known_good": "v5.9.7"}, {"service": "frontend", "version": "v12.4.1", "deployed_at": "2026-12-10T06:50:33Z", "deployed_by": "ci-bot@bts-synthetic.example", "commit": "ee23d44", "summary": "Minor: copy update on pricing page", "files_changed": ["src/pages/pricing.tsx"], "rollback_available": true, "last_known_good": "v12.4.0"}, {"service": "tenant-config-service", "version": "v3.2.1", "deployed_at": "2026-12-10T07:12:08Z", "deployed_by": "ci-bot@bts-synthetic.example", "commit": "1c4b9a2", "summary": "Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)", "files_changed": ["feature-flags/cohort-b.yaml"], "rollback_available": true, "last_known_good": "v3.2.0"}]};
+const LS = "triage-sim-v1", LS_THEME = "triage-theme";
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+
+/* ---------- état ---------- */
+let sim = store.get(LS, []);
+const fresh = new Set();
+let filter = "all", query = "", selected = null, liveTimer = null;
+
+const ORDER = ["P0","P1","P2","P3","à confirmer",null];
+const rank = s => { const i = ORDER.indexOf(s ?? null); return i < 0 ? 4 : i; };
+const cls = s => !s ? "none" : s === "à confirmer" ? "tbc" : s;
+const lab = s => s || "non trié";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short = a => a ? a.split("@")[0] : "—";
+const fmt = d => new Date(d).toLocaleString("fr-FR", {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"}) + " UTC";
+const all = () => [...DATA.issues, ...sim].sort((a,b) => rank(a.severity) - rank(b.severity) || a.id.localeCompare(b.id));
+const badge = s => `<span class="badge sev-${cls(s)}">${esc(lab(s))}</span>`;
+const hoursBefore = (d, i) => (new Date(i.opened_at) - new Date(d.deployed_at)) / 3600e3;
+
+function relatedDeploys(issue) {
+  return DATA.deploys.filter(d => { const h = hoursBefore(d, issue); return h >= 0 && h <= 24; });
+}
+
+/* ---------- rendu ---------- */
+function renderTiles() {
+  const issues = all();
+  const keys = ["P0","P1","P2","P3","à confirmer",null];
+  document.getElementById("tiles").innerHTML =
+    `<button class="tile" aria-pressed="${filter==="all"}" data-f="all"><div class="n">${issues.length}</div><div class="l">Tous</div></button>` +
+    keys.map(k => {
+      const n = issues.filter(i => (i.severity ?? null) === k).length;
+      const f = k ?? "none";
+      return `<button class="tile" aria-pressed="${filter===f}" data-f="${esc(f)}"><div class="n sev-${cls(k)}">${n}</div><div class="l">${esc(lab(k))}</div></button>`;
+    }).join("");
+  document.querySelectorAll(".tile").forEach(b => b.onclick = () => { filter = b.dataset.f; renderAll(); });
+}
+
+function visible() {
+  return all().filter(i => {
+    if (filter !== "all" && (i.severity ?? "none") !== filter) return false;
+    return [i.id, i.title, i.assignee, ...(i.labels||[])].join(" ").toLowerCase().includes(query.toLowerCase());
+  });
+}
+
+function renderList() {
+  const v = visible();
+  document.getElementById("list").innerHTML = v.length ? v.map(i => `
+    <div class="row ${fresh.has(i.id) ? "new" : ""}" role="button" tabindex="0" data-id="${esc(i.id)}" aria-selected="${i.id===selected}">
+      <div>${badge(i.severity)}</div>
+      <div><div class="t">${esc(i.id)} · ${esc(i.title)}${i.simulated ? '<span class="sim">simulé</span>' : ""}</div>
+        <div class="m">${esc(short(i.assignee))} · ${(i.labels||[]).slice(0,4).map(esc).join(", ") || "sans label"}</div></div>
+      <div class="m">${(i.comments||[]).length} ✉</div>
+    </div>`).join("") : `<div class="empty">Aucun dossier ne correspond.</div>`;
+  document.querySelectorAll(".row").forEach(r => {
+    r.onclick = () => { selected = r.dataset.id; renderAll(); };
+    r.onkeydown = e => { if (e.key === "Enter") r.onclick(); };
+  });
+}
+
+function renderDetail() {
+  const i = all().find(x => x.id === selected);
+  const el = document.getElementById("detail");
+  if (!i) { el.innerHTML = `<div class="empty">Sélectionnez un dossier.</div>`; return; }
+  const comments = (i.comments||[]).map(c =>
+    `<h3>${esc(c.author)} · ${esc(fmt(c.created_at))}</h3><div class="comment agent">${esc(c.body)}</div>`).join("")
+    || `<h3>Triage</h3><div class="empty">Pas encore de commentaire de triage.</div>`;
+  const actions = i.simulated ? `<div class="detail-actions">
+      ${i.severity ? "" : `<button class="btn solid" id="a-triage">Simuler le passage de l'agent</button>`}
+      <button class="btn" id="a-json">Télécharger le JSON</button>
+      <button class="btn ghost" id="a-del">Supprimer</button></div>` : "";
+  el.innerHTML = `
+    <div class="eyebrow">Dossier</div>
+    <h2>${esc(i.id)} ${badge(i.severity)}${i.simulated ? '<span class="sim">simulé</span>' : ""}</h2>
+    <div class="ttl">${esc(i.title)}</div>
+    <dl class="kv">
+      <dt>Statut</dt><dd>${esc(i.status)}</dd>
+      <dt>Assignee</dt><dd>${esc(i.assignee || "—")}</dd>
+      <dt>Ouvert le</dt><dd>${esc(fmt(i.opened_at))}</dd>
+      <dt>Émetteur</dt><dd>${esc(i.reporter)}</dd>
+      <dt>Labels</dt><dd>${(i.labels||[]).map(l => `<span class="chip">${esc(l)}</span>`).join("") || "—"}</dd>
+    </dl>
+    <h3>Déploiements dans les 24 h avant l'ouverture</h3>
+    <div class="linked">${relatedDeploys(i).map(d => `<div><strong>${esc(d.service)} ${esc(d.version)}</strong> · ${hoursBefore(d,i).toFixed(1)} h avant · ${esc(d.summary)}</div>`).join("") || "Aucun déploiement dans cette fenêtre."}</div>
+    <h3>Description</h3><div class="comment">${esc(i.body)}</div>
+    ${comments}${actions}`;
+  const bind = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+  bind("a-triage", () => triageSim(i.id));
+  bind("a-json", () => downloadJson(i));
+  bind("a-del", () => { sim = sim.filter(x => x.id !== i.id); store.set(LS, sim); selected = all()[0]?.id; renderAll(); });
+}
+
+function renderDeploys() {
+  const ds = [...DATA.deploys].sort((a,b) => b.deployed_at.localeCompare(a.deployed_at));
+  const i = all().find(x => x.id === selected);
+  const hit = new Set(i ? relatedDeploys(i).map(d => d.commit) : []);
+  document.getElementById("deploys").innerHTML =
+    `<div class="sub" style="margin-bottom:8px">Surlignés : déployés dans les 24 h avant l'ouverture de ${esc(selected||"")}.</div>` +
+    ds.map(d => `<div class="dep ${hit.has(d.commit) ? "hit" : ""}">
+      <strong>${esc(d.service)} ${esc(d.version)}</strong>${hit.has(d.commit) ? `<span class="tag">${hoursBefore(d,i).toFixed(1)} h avant ${esc(i.id)}</span>` : ""} · ${esc(fmt(d.deployed_at))} · ${esc(short(d.deployed_by))} · <code>${esc(d.commit)}</code>
+      <div class="m">${esc(d.summary)} — rollback ${d.rollback_available ? "possible (→ " + esc(d.last_known_good) + ")" : "impossible"}</div>
+    </div>`).join("");
+}
+
+function renderAll() {
+  const n = all().length;
+  document.getElementById("sub").textContent = `${n} dossiers dont ${sim.length} simulé${sim.length>1?"s":""} · issues/ et deploys/`;
+  renderTiles(); renderList(); renderDetail(); renderDeploys();
+}
+
+/* ---------- simulation ---------- */
+const SCENARIOS = [
+  { service:"payment-service", title:"Paiement refusé sur la commande d'une cliente VIP",
+    body:"Une cliente du cercle privé ne parvient pas à finaliser une commande de 18 400 EUR. Le paiement tourne indéfiniment puis renvoie une erreur. Plusieurs clients signalent le même comportement depuis 10 minutes sur l'e-boutique." },
+  { service:"payment-service", title:"Encaissement impossible en boutique (Paris, Faubourg)",
+    body:"Les conseillers de vente ne peuvent plus encaisser : le terminal affiche une erreur après validation de la carte. La boutique accueille actuellement un événement client. Erreur 500 sur /checkout." },
+  { service:"signing-service", title:"Import des visuels haute définition très lent depuis l'application mobile",
+    body:"Les équipes merchandising constatent des temps d'import de 40 à 60 s pour les photos de la nouvelle collection. Pas d'erreur côté serveur, latence triplée sur POST /uploads/images." },
+  { service:"auth-service", title:"Connexion au compte client intermittente (erreur 502)",
+    body:"Des clients ne peuvent plus se connecter à leur espace personnel pendant environ 30 secondes, puis tout revient à la normale. Plusieurs fenêtres de 502 ont été observées ce matin." },
+  { service:"tenant-config-service", title:"Accès aux ventes privées désactivé pour un groupe de clients",
+    body:"Les membres d'un groupe de clients fidèles voient un écran vide à la place des ventes privées depuis la dernière mise à jour de configuration. Un seul groupe semble touché, le reste du site fonctionne." },
+  { service:"frontend", title:"Tarif de la collection capsule affiché avec l'ancien prix",
+    body:"Sur la page produit de la collection capsule, l'ancien tarif reste affiché alors que le catalogue est à jour. Le tunnel d'achat applique le bon prix, ce qui crée de la confusion pour les clients." },
+  { service:null, title:"Demande : liste d'attente personnalisée pour les éditions limitées",
+    body:"Les équipes clientèle souhaitent proposer une liste d'attente nominative pour les éditions limitées, avec notification automatique dès qu'une pièce redevient disponible. Ajout de fonctionnalité à étudier." },
+];
+const REPORTERS = ["boutique-paris@bts-synthetic.example","customer-success@bts-synthetic.example","monitoring-alerts@bts-synthetic.example","customer-support@bts-synthetic.example"];
+
+const toLocalInput = d => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+const rand = a => a[Math.floor(Math.random()*a.length)];
+
+function scenarioDate(sc) {
+  const d = sc.service && DATA.deploys.filter(x => x.service === sc.service).sort((a,b) => b.deployed_at.localeCompare(a.deployed_at))[0];
+  return d ? new Date(new Date(d.deployed_at).getTime() + (10 + Math.random()*80)*60000) : new Date();
+}
+
+function nextId() {
+  const nums = [...DATA.issues, ...sim].map(i => parseInt(i.id.split("-")[1], 10) || 0);
+  return "PROD-" + (Math.max(4500, ...nums) + 1);
+}
+
+function addTicket({title, body, reporter, openedAt}) {
+  const t = { id: nextId(), title, status:"open", severity:null, labels:[], assignee:null,
+              opened_at: new Date(openedAt).toISOString(), reporter, body, comments:[], simulated:true };
+  sim.push(t); store.set(LS, sim);
+  fresh.add(t.id); setTimeout(() => { fresh.delete(t.id); }, 3000);
+  selected = t.id; filter = "all";
+  renderAll(); toast(`Nouveau ticket ${t.id} reçu : ${t.title}`);
+  return t;
+}
+
+function randomTicket() {
+  const sc = rand(SCENARIOS);
+  return addTicket({ title:sc.title, body:sc.body, reporter:rand(REPORTERS), openedAt:scenarioDate(sc) });
+}
+
+const SERVICE_KEYS = {
+  "payment-service": /paiement|payment|checkout|encaiss|carte|commande/i,
+  "auth-service": /connexion|login|auth|session|mot de passe|502/i,
+  "signing-service": /upload|import|photo|image|visuel/i,
+  "tenant-config-service": /flag|tenant|groupe|vip|ventes? priv|cohorte|configuration/i,
+  "frontend": /page|affich|tarif|prix|code promo|catalogue/i,
+};
+
+/* Règles simples qui imitent l'agent : une VRAIE routine produit un meilleur jugement. */
+function triageSim(id) {
+  const t = sim.find(x => x.id === id); if (!t) return;
+  const txt = `${t.title} ${t.body}`;
+  const feature = /souhait|demande :|ajout de fonctionnalit|support for|would like/i.test(txt);
+  const incident = /impossible|erreur|error|502|500|refus|bloqu|ne parvien|ne peuvent plus|désactiv|indéfiniment/i.test(txt);
+  const wide = /plusieurs clients|tous|toutes|boutique|événement/i.test(txt);
+  const kind = feature ? "demande de fonctionnalité" : incident ? "incident" : "bug";
+  const svc = Object.entries(SERVICE_KEYS).filter(([,re]) => re.test(txt)).map(([s]) => s);
+  const inWindow = relatedDeploys(t);
+  const match = inWindow.filter(d => svc.includes(d.service));
+  const cause = match[0];
+  let sev = feature ? "P3" : incident ? (wide ? "P0" : "P1") : "P2";
+  if (!feature && !cause && !svc.length) sev = "à confirmer";
+  const labels = [kind === "incident" ? "incident" : kind === "bug" ? "bug" : "feature-request", ...svc.map(s => s.replace("-service",""))];
+  if (cause) labels.push("regression");
+  t.severity = sev; t.labels = [...new Set(labels)].sort();
+  t.assignee = cause && !/bot/.test(cause.deployed_by) ? cause.deployed_by : null;
+  t.comments.push({ author:"triage-agent (simulation)", created_at:new Date().toISOString(), body:
+    `Classification : ${kind}. Sévérité ${sev}${sev==="à confirmer" ? " (périmètre et cause non identifiés)" : ""}. ` +
+    (cause ? `Hypothèse de cause : ${cause.service} ${cause.version} (commit ${cause.commit}, « ${cause.summary} », ${hoursBefore(cause,t).toFixed(1)} h avant l'ouverture). `
+           : inWindow.length ? `Déploiements dans les 24 h mais sans lien évident avec le service touché : ${inWindow.map(d => d.service+" "+d.version).join(", ")}. `
+           : "Aucun déploiement dans les 24 h précédentes. ") +
+    `Prochaine action recommandée (décision humaine) : ${feature ? "planifier au backlog / revue de conception" : cause ? "vérifier le runbook du service, envisager un rollback vers "+cause.last_known_good : "investiguer les métriques du service concerné"}. ` +
+    "Aucune action effectuée. [Triage simulé par règles de mots-clés, ce n'est pas la routine.]" });
+  store.set(LS, sim); renderAll(); toast(`${id} trié : ${sev}`);
+}
+
+function downloadJson(t) {
+  const { simulated, ...clean } = t;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2) + "\n"], {type:"application/json"}));
+  a.download = `${t.id}.json`; a.click(); URL.revokeObjectURL(a.href);
+  toast(`${t.id}.json téléchargé : déposez-le dans issues/ pour que la vraie routine le trie`);
+}
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 4200);
+}
+
+/* ---------- événements ---------- */
+const dlg = document.getElementById("dlg");
+const fill = sc => {
+  document.getElementById("f-title").value = sc.title;
+  document.getElementById("f-body").value = sc.body;
+  document.getElementById("f-reporter").value = rand(REPORTERS);
+  document.getElementById("f-date").value = toLocalInput(scenarioDate(sc));
+};
+document.getElementById("btn-new").onclick = () => { fill(rand(SCENARIOS)); dlg.showModal(); };
+document.getElementById("f-random").onclick = () => fill(rand(SCENARIOS));
+document.getElementById("f-cancel").onclick = () => dlg.close();
+document.getElementById("form").onsubmit = e => {
+  e.preventDefault();
+  addTicket({ title:document.getElementById("f-title").value.trim(), body:document.getElementById("f-body").value.trim(),
+              reporter:document.getElementById("f-reporter").value.trim() || "inconnu",
+              openedAt:document.getElementById("f-date").value });
+  dlg.close();
+};
+document.getElementById("btn-live").onclick = e => {
+  const on = !liveTimer;
+  if (on) { liveTimer = setInterval(randomTicket, 12000); randomTicket(); }
+  else { clearInterval(liveTimer); liveTimer = null; }
+  e.target.setAttribute("aria-pressed", on);
+  e.target.innerHTML = on ? '<span class="live-dot"></span>En direct' : "Flux en direct";
+};
+document.getElementById("btn-reset").onclick = () => {
+  sim = []; store.del(LS); selected = all()[0]?.id; filter = "all"; renderAll(); toast("Tickets simulés supprimés");
+};
+const setTheme = t => { document.documentElement.dataset.theme = t; store.set(LS_THEME, t); };
+setTheme(store.get(LS_THEME, "dark"));
+document.getElementById("btn-theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+document.getElementById("q").oninput = e => { query = e.target.value; renderList(); };
+
+selected = all()[0]?.id;
+renderAll();
+</script>
+</body>
+</html>
