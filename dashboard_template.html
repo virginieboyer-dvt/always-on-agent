@@ -103,6 +103,7 @@
   <div class="actions">
     <button class="btn solid" id="btn-new">Simuler un ticket</button>
     <button class="btn" id="btn-live" aria-pressed="false">Flux en direct</button>
+    <button class="btn" id="btn-export" title="Télécharge tous les tickets simulés pour les déposer dans issues/">Exporter les simulés</button>
     <button class="btn ghost" id="btn-reset" title="Supprime les tickets simulés">Réinitialiser</button>
     <button class="btn ghost" id="btn-theme" title="Changer de thème">Clair / Sombre</button>
   </div>
@@ -149,7 +150,10 @@ const store = {
 };
 
 /* ---------- état ---------- */
-let sim = store.get(LS, []);
+// Un ticket simulé déjà présent dans issues/ (importé puis poussé) est retiré : le vrai ticket fait foi.
+const baseIds = new Set(DATA.issues.map(i => i.id));
+let sim = store.get(LS, []).filter(t => !baseIds.has(t.id));
+store.set(LS, sim);
 const fresh = new Set();
 let filter = "all", query = "", selected = null, liveTimer = null;
 
@@ -337,12 +341,21 @@ function triageSim(id) {
   store.set(LS, sim); renderAll(); toast(`${id} trié : ${sev}`);
 }
 
-function downloadJson(t) {
-  const { simulated, ...clean } = t;
+// Un ticket exporté est remis dans son état d'arrivée (non trié), sinon la routine l'ignorerait.
+const arrival = t => { const { simulated, ...c } = t; return { ...c, severity:null, labels:[], assignee:null, comments:[] }; };
+function saveFile(name, data) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2) + "\n"], {type:"application/json"}));
-  a.download = `${t.id}.json`; a.click(); URL.revokeObjectURL(a.href);
-  toast(`${t.id}.json téléchargé : déposez-le dans issues/ pour que la vraie routine le trie`);
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], {type:"application/json"}));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+function downloadJson(t) {
+  saveFile(`${t.id}.json`, arrival(t));
+  toast(`${t.id}.json téléchargé (état non trié). Importez-le avec import_simulated.py`);
+}
+function exportAll() {
+  if (!sim.length) { toast("Aucun ticket simulé à exporter"); return; }
+  saveFile("simulated-tickets.json", sim.map(arrival));
+  toast(`${sim.length} ticket(s) exporté(s). Lancez : python import_simulated.py --push`);
 }
 
 let toastT;
@@ -376,6 +389,7 @@ document.getElementById("btn-live").onclick = e => {
   e.target.setAttribute("aria-pressed", on);
   e.target.innerHTML = on ? '<span class="live-dot"></span>En direct' : "Flux en direct";
 };
+document.getElementById("btn-export").onclick = exportAll;
 document.getElementById("btn-reset").onclick = () => {
   sim = []; store.del(LS); selected = all()[0]?.id; filter = "all"; renderAll(); toast("Tickets simulés supprimés");
 };
