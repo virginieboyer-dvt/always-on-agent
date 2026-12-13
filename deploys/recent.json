@@ -3,7 +3,7 @@
     {
       "service": "payment-service",
       "version": "v4.8.2",
-      "deployed_at": "2026-05-19T14:04:11Z",
+      "deployed_at": "2026-12-05T14:04:11Z",
       "deployed_by": "tom.bryce@bts-synthetic.example",
       "commit": "9f4a1c8",
       "summary": "Add guest checkout support",
@@ -18,7 +18,7 @@
     {
       "service": "signing-service",
       "version": "v2.1.4",
-      "deployed_at": "2026-05-17T11:22:00Z",
+      "deployed_at": "2026-12-06T11:22:00Z",
       "deployed_by": "yuki.tanaka@bts-synthetic.example",
       "commit": "a87f2dd",
       "summary": "Reduce URL TTL for security review",
@@ -29,7 +29,7 @@
     {
       "service": "auth-service",
       "version": "v6.0.0",
-      "deployed_at": "2026-05-14T08:15:42Z",
+      "deployed_at": "2026-12-06T08:15:42Z",
       "deployed_by": "maya.singh@bts-synthetic.example",
       "commit": "33ba109",
       "summary": "Major: switch session storage to Redis",
@@ -44,7 +44,7 @@
     {
       "service": "frontend",
       "version": "v12.4.1",
-      "deployed_at": "2026-05-20T06:50:33Z",
+      "deployed_at": "2026-12-06T06:50:33Z",
       "deployed_by": "ci-bot@bts-synthetic.example",
       "commit": "ee23d44",
       "summary": "Minor: copy update on pricing page",
@@ -55,7 +55,7 @@
     {
       "service": "tenant-config-service",
       "version": "v3.2.1",
-      "deployed_at": "2026-05-20T07:12:08Z",
+      "deployed_at": "2026-12-07T07:12:08Z",
       "deployed_by": "ci-bot@bts-synthetic.example",
       "commit": "1c4b9a2",
       "summary": "Enable feature flag 'guest-checkout' for cohort B (Acme Corp included)",
